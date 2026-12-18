@@ -27,8 +27,9 @@
       <div class="row"><button class="btn main big" data-play>${icon('next')}<span>${going ? 'Keep going' : 'Play'}</span></button>${going ? `<button class="btn soft big" data-map>${icon('map')}<span>Map</span></button>` : ''}</div><button class="linky" data-parents>For parents and teachers</button></div>
       <div class="hpic"><button class="glim float" aria-label="Glim, your guide">${img('glim-happy')}</button></div></div><div class="hcast" aria-hidden="true">${Object.keys(F).map(f => friendImg(f)).join('')}</div>`, 'splash');
     $$('.hcast img', el).forEach((x, i) => anim(x, [{ transform: 'translateY(120%)' }, { transform: 'none' }], { duration: 700, delay: 200 + i * 130, fill: 'backwards' }));
-    $('[data-play]', el).onclick = async () => { await Promise.race([A.start(), sleep(700)]); A.whoosh(); going ? go(nextOpen().id) : intro(); };
-    if (going) $('[data-map]', el).onclick = () => { A.start(); map(); }; $('[data-parents]', el).onclick = parents;
+    const packed = async b => { if (U.art.done()) return; const s = $('span', b); $$('button', b.parentElement).forEach(x => { x.disabled = true; }); await U.art.ready(f => { s.textContent = `Packing parcels ${Math.round(f * 100)}%`; }); };
+    $('[data-play]', el).onclick = async e => { const b = e.currentTarget; await Promise.all([Promise.race([A.start(), sleep(700)]), packed(b)]); if (!b.isConnected) return; A.whoosh(); going ? go(nextOpen().id) : intro(); };
+    if (going) $('[data-map]', el).onclick = async e => { const b = e.currentTarget; A.start(); await packed(b); if (b.isConnected) map(); }; $('[data-parents]', el).onclick = parents;
   }
   async function shots(list, t) { // film strip of story shots with letterbox bars
     for (const [k, s] of list.entries()) {
@@ -274,7 +275,6 @@
   $('#btnMenu').onclick = () => { A.click(); menu($('#menu').hidden); }; $('#btnMap').onclick = () => { A.start(); map(); }; $('#btnMusic').onclick = async () => { const was = A.state.music; await A.start(); A.set('music', !was); sync(); }; $('#vol').oninput = e => A.set('vol', +e.target.value);
   $('#menu').onclick = e => { const b = e.target.closest('[data-sw],[data-menu]'); if (!b) return; if (b.dataset.sw === 'focus') document.body.classList.toggle('focus'); else if (b.dataset.sw) A.set(b.dataset.sw, !A.state[b.dataset.sw]); else { menu(false); ({ home: splash, map, parents, teacher: gate, story: intro })[b.dataset.menu](); } sync(); };
   document.addEventListener('pointerdown', e => { if (!$('#menu').hidden && !e.target.closest('#menu,#btnMenu')) menu(false); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); const m = $('.modal:not(.jam)'); if (m) m.remove(); if (document.body.classList.contains('focus')) { document.body.classList.remove('focus'); sync(); } } });
-  ['glim-talk', 'glim-closed', 'glim-joy', 'glim-think', 'glim-no'].concat(Object.keys(F).flatMap(f => [f + '-joy', f + '-no'])).forEach(n => { const i = new Image(); i.src = `img/${n}.webp`; });
-  addEventListener('load', () => setTimeout(() => ['bay-fog', 'bay-dawn'].forEach(n => { const i = new Image(); i.src = `img/${n}${innerWidth / innerHeight <= .8 ? '-tall' : ''}.webp`; }), 1200));
+  document.addEventListener('pointerdown', () => A.start()); // if the sound library arrives late, the next tap turns music on
   sync(); stars(0); splash(); window.LQ = { go, map, splash, endless, teacher, jam, words, fixit, ending: () => ending(newRun()) };
 })();

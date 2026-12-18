@@ -51,6 +51,7 @@ Then open http://localhost:5190/app1-mix-up/. There is no build step. Tone.js an
 
 - `node tools/test-puzzles.js` proves each question has one answer and can be solved step by step. Add `show` to print every solution.
 - `tools/harness.html` plays the whole app at five screen sizes and lists errors and overflow.
+- `tools/loadtest.js` times any picture that is blank when its screen opens. The result should be none. Add new pictures to the list in `art` (`js/ui.js`) so they load before play starts.
 - `python tools/render-server.py` and `tools/studio.html` rebuild the 3D art.
 
 When you deploy, check that the canonical links, `og:image` and `sitemap.xml` match the real address. They assume `https://learnfun.in/logic-quest/`.

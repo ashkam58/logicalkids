@@ -2,12 +2,12 @@
 (function () {
   const C = window.Content, L = window.Logic, A = window.Sound, G = window.gsap || null;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const h = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const h = html => { const t = document.createElement('div'); t.innerHTML = html.trim(); return t.firstElementChild; }; // not <template>: there, loaded pictures would start again and flash blank
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const anim = (el, keys, o) => el && !calm && el.animate ? el.animate(keys, { duration: 450, easing: 'cubic-bezier(.3,1.5,.5,1)', ...o }) : null;
-  const img = (n, cls = '') => `<img src="img/${n}.webp" alt="" class="${cls}" draggable="false">`;
+  const img = (n, cls = '') => `<img src="img/${n}.webp" alt="" class="${cls}" draggable="false" decoding="sync">`;
   const friendImg = (f, mood = 'happy') => img(f + '-' + mood);
 
   const I = {
@@ -25,6 +25,18 @@
   };
   const icon = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
+  /* ---------- pictures: every character and thing loads before play starts, and stays in memory ---------- */
+  const art = (() => {
+    const F = Object.keys(C.FRIENDS), friends = ['happy', 'joy', 'no'].flatMap(m => F.map(f => f + '-' + m)), glim = ['happy', 'talk', 'closed', 'joy', 'think', 'no'].map(m => 'glim-' + m);
+    const names = [...new Set([...glim, ...C.SETS.hats.items, ...C.SETS.toys.items, ...friends, 'grumble-grumpy', 'parcel', ...Object.keys(C.ITEMS), 'grumble-sad', 'grumble-joy'])], kept = [], subs = new Set(); let got = 0;
+    const load = (n, again) => new Promise(r => { const i = new Image(); kept.push(i); i.decoding = 'sync'; i.onload = r; i.onerror = () => again ? r() : setTimeout(() => load(n, true).then(r), 600); i.src = `img/${n}.webp`; });
+    const all = Promise.all(names.map(n => load(n).then(() => { got++; subs.forEach(f => f(got / names.length)); }))).then(() => { // story backdrops are bigger, so they come last
+      ['bay-fog', 'bay-dawn'].forEach(n => { const i = new Image(); kept.push(i); i.src = `img/${n}${innerWidth / innerHeight <= .8 ? '-tall' : ''}.webp`; });
+    });
+    return { names, done: () => got >= names.length, ready: f => { subs.add(f); f(got / names.length); return Promise.race([all, sleep(12000)]).then(() => subs.delete(f)); } };
+  })();
+  const late = el => $$('img', el).forEach(i => { if (i.complete && i.naturalWidth) return; i.classList.add('late'); i.onload = i.onerror = () => i.classList.remove('late'); }); // soft placeholder, never a blank
+
   /* ---------- saved progress ---------- */
   const KEY = 'lq-app1', fresh = () => ({ name: '', stars: 0, done: {}, pos: {}, best: {}, log: [], review: [], slips: {}, words: {}, seed: 1, timeMs: 0, streak: 0, days: { n: 0, last: '', shield: 1 }, auto: false, seenIntro: false });
   let S = fresh(); try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* start fresh */ }
@@ -39,7 +51,7 @@
   /* ---------- screens: a run token stops old screens from acting after you leave them ---------- */
   const stage = $('#stage'); let run = 0;
   const alive = t => t === run, newRun = () => { A.hush(); clearInterval(coach.timer); return ++run; };
-  function screen(html, cls = '') { stage.className = 'stage ' + cls; stage.innerHTML = ''; const el = h(`<div class="screen ${cls}">${html}</div>`); stage.append(el); stage.scrollTop = 0; window.scrollTo(0, 0); anim(el, [{ opacity: 0, transform: 'translateY(-14px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 380 }); return el; }
+  function screen(html, cls = '') { stage.className = 'stage ' + cls; stage.innerHTML = ''; const el = h(`<div class="screen ${cls}">${html}</div>`); stage.append(el); late(el); stage.scrollTop = 0; window.scrollTo(0, 0); anim(el, [{ opacity: 0, transform: 'translateY(-14px) scale(.98)' }, { opacity: 1, transform: 'none' }], { duration: 380 }); return el; }
   const scene = (bg, soft) => { document.body.dataset.bg = bg; document.body.classList.toggle('soft', !!soft); };
   const progress = f => { const b = $('#bar'); b.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; b.parentElement.setAttribute('aria-valuenow', Math.round(f * 100)); };
   const stars = n => { if (n) { S.stars += n; save(); anim($('#stars'), [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }]); } $('#starN').textContent = S.stars; };
@@ -128,5 +140,5 @@
     raf = bits.length ? requestAnimationFrame(step) : (cx.clearRect(0, 0, cv.width, cv.height), 0);
   }
 
-  window.UI = { $, $$, h, esc, sleep, anim, img, friendImg, icon, S, save, reset, alive, newRun, screen, scene, progress, stars, sayHTML, say, talk, mood, coach, clueHTML, clueCard, readClue, Grid, worldCard, worldText, confetti, sweep, calm, G, stage };
+  window.UI = { art, $, $$, h, esc, sleep, anim, img, friendImg, icon, S, save, reset, alive, newRun, screen, scene, progress, stars, sayHTML, say, talk, mood, coach, clueHTML, clueCard, readClue, Grid, worldCard, worldText, confetti, sweep, calm, G, stage };
 })();
