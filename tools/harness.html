@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Play-test harness</title>
+<style>body{margin:8px;font:14px system-ui}iframe{border:1px solid #999;transform-origin:0 0}#f{display:flex;gap:8px;height:420px;overflow:hidden}#f div{flex:none}pre{white-space:pre-wrap}</style></head>
+<body><h1 id="state">Playing</h1><pre id="out"></pre><div id="f"></div>
+<script type="module">
+// Plays the lessons and every level at several screen sizes at the same time.
+const q = new URLSearchParams(location.search), sizes = (q.get('sizes') || '1280x800,1366x650,768x1024,375x812,360x640').split(','), jobs = (q.get('jobs') || 'lessons,easy,medium,hard,boss').split(',');
+const results = await Promise.all(sizes.map(async s => {
+  const [w, h] = s.split('x').map(Number), k = .45, box = document.createElement('div'), fr = document.createElement('iframe'); box.style.width = w * k + 'px'; Object.assign(fr, { width: w, height: h, src: '/app1-mix-up/' }); fr.style.transform = `scale(${k})`; box.append(fr); document.getElementById('f').append(box);
+  await new Promise(r => { fr.onload = r; }); const W = fr.contentWindow; W.Sound.set('voice', false); const m = await W.eval("import('/tools/autoplay.js')"), out = { size: s, done: [] };
+  for (const j of jobs) { try { j === 'lessons' ? await m.lessons() : await m.level(j, { wrong: true }); out.done.push(j); } catch (e) { out.fail = `${j}: ${e.message} | ${W.document.querySelector('.say .words')?.textContent}`; break; } }
+  return Object.assign(out, m.report);
+}));
+document.getElementById('out').textContent = JSON.stringify(results, null, 1); document.getElementById('state').textContent = 'FINISHED';
+</script></body></html>

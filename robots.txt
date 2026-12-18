@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /logic-quest/tools/
+Sitemap: https://learnfun.in/logic-quest/sitemap.xml

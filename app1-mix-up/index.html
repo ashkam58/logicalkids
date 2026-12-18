@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glim and the Great Mix-Up – Logic Grid Puzzles for Kids Aged 6–9 | LearnFun</title>
+<meta name="description" content="An interactive logic game for ages 6–9. Children use clues to work out who has what, learn to fill a logic grid, and make their own puzzles. Read aloud, with a teacher view.">
+<link rel="canonical" href="https://learnfun.in/logic-quest/app1-mix-up/">
+<meta property="og:title" content="Glim and the Great Mix-Up – Logic Grid Puzzles for Kids">
+<meta property="og:description" content="The fog has mixed up every parcel in Lantern Bay. Read the clues and find out who has what. Ages 6–9.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://learnfun.in/logic-quest/app1-mix-up/">
+<meta property="og:image" content="https://learnfun.in/logic-quest/app1-mix-up/img/og.jpg">
+<meta property="og:site_name" content="LearnFun">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2A1F5C">
+<link rel="icon" href="img/glim-happy.webp" type="image/webp">
+<link rel="preload" as="image" href="img/bay-dusk.webp" media="(min-aspect-ratio: 4/5)">
+<link rel="preload" as="image" href="img/bay-dusk-tall.webp" media="(max-aspect-ratio: 4/5)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LearningResource","name":"Glim and the Great Mix-Up","description":"An interactive lesson and practice set on deductive reasoning with logic grids.","url":"https://learnfun.in/logic-quest/app1-mix-up/","learningResourceType":"Interactive lesson and practice","typicalAgeRange":"6-9","educationalLevel":"Grades 1–4","inLanguage":"en",
+"teaches":["Deductive reasoning","Process of elimination","Logic grid puzzles","Reading comprehension of clues","Checking and finding mistakes"],
+"provider":{"@type":"EducationalOrganization","name":"LearnFun","url":"https://learnfun.in","telephone":"+91-88396-94312"}}
+</script>
+</head>
+<body data-bg="dusk">
+<a class="skip" href="#stage">Skip to the game</a>
+<div class="bgs" aria-hidden="true"><i class="dusk"></i><i class="fog"></i><i class="dawn"></i><b></b></div>
+
+<header class="top">
+  <button class="round" id="btnMap" aria-label="Map" title="Map"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.400 7-11.500a7 7 0 0 0-14 0C5 14.600 12 21 12 21z" fill="currentColor"/><circle cx="12" cy="9.500" r="2.800" fill="#fff"/></svg></button>
+  <div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i><span id="place">Lantern Bay</span></div>
+  <span class="starbox" id="stars"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.500 2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.900z" fill="currentColor"/></svg><b id="starN">0</b><span class="sr">stars</span></span>
+  <button class="round" id="btnMusic" aria-pressed="true" aria-label="Music" title="Music"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button>
+  <button class="round" id="btnMenu" aria-label="Menu" title="Menu" aria-expanded="false" aria-controls="menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <label class="mrow"><span>Volume</span><input type="range" id="vol" min="0" max="1" step="0.05"></label>
+  <button class="mrow sw" role="switch" data-sw="music" aria-checked="true"><span>Music</span><i></i></button>
+  <button class="mrow sw" role="switch" data-sw="sfx" aria-checked="true"><span>Sounds</span><i></i></button>
+  <button class="mrow sw" role="switch" data-sw="voice" aria-checked="true"><span>Glim's voice</span><i></i></button>
+  <button class="mrow sw" role="switch" data-sw="focus" aria-checked="false"><span>Focus mode</span><i></i></button>
+  <hr>
+  <button class="mrow" data-menu="home">Start screen</button>
+  <button class="mrow" data-menu="story">Watch the story</button>
+  <button class="mrow" data-menu="parents">For parents and contact</button>
+  <button class="mrow" data-menu="teacher">Teacher view</button>
+</div>
+
+<main class="stage" id="stage"></main>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<a class="wa-fab" href="https://wa.me/918002416363" target="_blank" rel="noopener" aria-label="Chat with LearnFun on WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M16 3a13 13 0 0 0-11.200 19.600L3 29l6.600-1.700A13 13 0 1 0 16 3zm0 23.600c-2 0-4-.6-5.700-1.600l-.4-.2-3.900 1 1-3.800-.3-.4A10.600 10.600 0 1 1 16 26.600zm5.800-7.900c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.2-.8 1-1 1.200-.4.2-.7 0a8.700 8.700 0 0 1-4.300-3.700c-.3-.6.3-.5.9-1.700.1-.2 0-.4 0-.5l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6a1.200 1.200 0 0 0-.9.4 3.700 3.700 0 0 0-1.100 2.700 6.500 6.500 0 0 0 1.300 3.400 14.600 14.600 0 0 0 5.600 5c2.100.9 2.900 1 4 .8a3.300 3.300 0 0 0 2.200-1.500 2.700 2.700 0 0 0 .2-1.500c-.1-.2-.3-.3-.6-.4z"/></svg></a>
+<noscript><p class="noscript">This game needs JavaScript. LearnFun: learnfun.in · WhatsApp +91 80024 16363 · Phone +91 88396 94312</p></noscript>
+
+<script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" defer></script>
+<script src="js/logic.js" defer></script>
+<script src="js/content.js" defer></script>
+<script src="js/audio.js" defer></script>
+<script src="js/ui.js" defer></script>
+<script src="js/play.js" defer></script>
+<script src="js/app.js" defer></script>
+</body>
+</html>
